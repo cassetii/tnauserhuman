@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TNA 2026 - Bank Sulselbar</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==================== BANK SULSELBAR COLOR PALETTE ==================== */
+        :root {
+            /* Primary Colors */
+            --bssb-navy: #1e3a5f;
+            --bssb-navy-light: #2d5a8a;
+            --bssb-navy-dark: #152a45;
+            
+            /* Secondary Colors */
+            --bssb-lime: #a3c639;
+            --bssb-lime-light: #b8d45a;
+            --bssb-lime-dark: #8aad2e;
+            
+            /* Accent Colors */
+            --bssb-teal: #17a2b8;
+            --bssb-gold: #f0ad4e;
+            
+            /* Neutral Colors */
+            --bssb-gray-100: #f8f9fa;
+            --bssb-gray-200: #e9ecef;
+            --bssb-gray-300: #dee2e6;
+            --bssb-gray-500: #adb5bd;
+            --bssb-gray-700: #495057;
+            --bssb-gray-900: #212529;
+            
+            /* Status Colors */
+            --success: #198754;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #0dcaf0;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, var(--bssb-navy) 0%, var(--bssb-navy-light) 50%, var(--bssb-lime-dark) 100%);
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+        
+        .container-main { max-width: 1000px; margin: 0 auto; }
+        
+        /* ==================== HEADER ==================== */
+        .header-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--bssb-navy) 0%, var(--bssb-lime) 100%);
+        }
+        .logo-container {
+            margin-bottom: 15px;
+        }
+        .logo-container img {
+            height: 60px;
+            width: auto;
+        }
+        .header-card h2 { 
+            color: var(--bssb-navy); 
+            font-weight: 800; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        .header-card h2 span { color: var(--bssb-lime-dark); }
+        .header-card p { color: var(--bssb-gray-700); max-width: 600px; margin: 0 auto; }
+        
+        /* ==================== STEPPER ==================== */
+        .stepper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            margin: 25px 0;
+        }
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bssb-gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--bssb-gray-500);
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+        .step.active .step-circle {
+            background: var(--bssb-navy);
+            color: white;
+            box-shadow: 0 4px 15px rgba(30,58,95,0.4);
+            transform: scale(1.1);
+        }
+        .step.done .step-circle {
+            background: var(--bssb-lime);
+            color: white;
+        }
+        .step-label {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--bssb-gray-500);
+        }
+        .step.active .step-label { color: var(--bssb-navy); }
+        .step.done .step-label { color: var(--bssb-lime-dark); }
+        .step-line {
+            width: 80px;
+            height: 4px;
+            background: var(--bssb-gray-200);
+            margin: 0 -10px;
+            margin-top: -25px;
+            z-index: 0;
+        }
+        .step-line.done { background: var(--bssb-lime); }
+        
+        /* ==================== CARDS ==================== */
+        .card-main {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-main.hidden { display: none; }
+        
+        .section-title {
+            color: var(--bssb-navy);
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { font-size: 22px; color: var(--bssb-lime-dark); }
+        
+        /* ==================== FORM ==================== */
+        .form-label {
+            font-weight: 600;
+            color: var(--bssb-gray-700);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .help-icon {
+            width: 18px;
+            height: 18px;
+            background: var(--bssb-gray-200);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: var(--bssb-gray-500);
+            cursor: help;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 16px;
+            border: 2px solid var(--bssb-gray-200);
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--bssb-navy);
+            box-shadow: 0 0 0 4px rgba(30,58,95,0.1);
+        }
+        
+        /* ==================== AUTOCOMPLETE ==================== */
+        .autocomplete-wrapper { position: relative; }
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--bssb-gray-200);
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .autocomplete-list.show { display: block; }
+        .autocomplete-item {
+            padding: 14px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s;
+        }
+        .autocomplete-item:hover { background: var(--bssb-gray-100); }
+        .autocomplete-item .name { font-weight: 600; color: var(--bssb-navy); }
+        .autocomplete-item .info { font-size: 13px; color: var(--bssb-gray-500); }
+        
+        /* ==================== INFO BOX ==================== */
+        .info-box {
+            background: linear-gradient(90deg, rgba(30,58,95,0.08) 0%, rgba(30,58,95,0.02) 100%);
+            border-left: 4px solid var(--bssb-navy);
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 20px;
+        }
+        .jabatan-tna-box {
+            background: linear-gradient(90deg, rgba(163,198,57,0.15) 0%, rgba(163,198,57,0.02) 100%);
+            border-left: 4px solid var(--bssb-lime);
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+        }
+        .jabatan-tna-box .label { 
+            font-size: 11px; 
+            color: var(--bssb-lime-dark); 
+            font-weight: 700; 
+            text-transform: uppercase; 
+        }
+        .jabatan-tna-box .value { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: var(--bssb-navy); 
+        }
+        
+        /* ==================== MODUL TABS ==================== */
+        .modul-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .modul-tab {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--bssb-gray-200);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        .modul-tab:hover { border-color: var(--bssb-gray-300); }
+        .modul-tab.active.soft { 
+            background: var(--bssb-navy); 
+            color: white; 
+            border-color: var(--bssb-navy); 
+        }
+        .modul-tab.active.tech { 
+            background: var(--bssb-lime); 
+            color: var(--bssb-navy); 
+            border-color: var(--bssb-lime); 
+        }
+        .modul-tab .icon { font-size: 24px; margin-bottom: 5px; }
+        .modul-tab .name { font-weight: 600; font-size: 14px; }
+        .modul-tab .count { font-size: 12px; opacity: 0.8; }
+        
+        /* ==================== SEARCH MODUL ==================== */
+        .search-modul {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .search-modul i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--bssb-gray-500);
+        }
+        .search-modul input {
+            padding-left: 42px;
+        }
+        
+        /* ==================== MODUL LIST ==================== */
+        .modul-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid var(--bssb-gray-200);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .modul-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modul-item:last-child { border-bottom: none; }
+        .modul-item:hover { background: var(--bssb-gray-100); }
+        .modul-item.selected { background: rgba(30,58,95,0.08); }
+        .modul-item .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--bssb-gray-300);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .modul-item.selected .checkbox {
+            background: var(--bssb-navy);
+            border-color: var(--bssb-navy);
+            color: white;
+        }
+        .modul-item .info { flex: 1; }
+        .modul-item .kode { font-size: 12px; font-weight: 700; color: var(--bssb-navy); }
+        .modul-item .nama { font-size: 14px; color: var(--bssb-gray-700); }
+        .modul-item .badge-tingkat {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+        
+        /* ==================== DETAIL FORM ==================== */
+        .detail-form {
+            background: var(--bssb-gray-100);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+            border: 2px solid var(--bssb-lime);
+        }
+        .detail-form.show { display: block; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .detail-form .modul-name {
+            font-weight: 700;
+            color: var(--bssb-navy);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--bssb-gray-200);
+        }
+        
+        /* ==================== TUJUAN PREVIEW ==================== */
+        .tujuan-preview {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--bssb-gray-200);
+        }
+        .tujuan-preview h6 { 
+            color: var(--bssb-navy); 
+            font-size: 13px; 
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tujuan-preview h6 i { color: var(--bssb-lime-dark); }
+        .tujuan-preview ul { 
+            margin: 0; 
+            padding-left: 20px; 
+            color: var(--bssb-gray-700); 
+            font-size: 13px; 
+        }
+        .tujuan-preview ul li { margin-bottom: 5px; }
+        
+        /* ==================== SELECTED MODULES ==================== */
+        .selected-modules {
+            margin-top: 25px;
+        }
+        .selected-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .selected-header h6 { margin: 0; font-weight: 700; color: var(--bssb-navy); }
+        .selected-count {
+            background: var(--bssb-navy);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .selected-list { display: flex; flex-direction: column; gap: 10px; }
+        .selected-item {
+            background: var(--bssb-gray-100);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border: 2px solid var(--bssb-gray-200);
+            animation: fadeIn 0.3s ease;
+        }
+        .selected-item .info { flex: 1; }
+        .selected-item .kode { font-size: 12px; font-weight: 700; color: var(--bssb-lime-dark); }
+        .selected-item .nama { font-weight: 600; margin-bottom: 8px; color: var(--bssb-navy); }
+        .selected-item .meta { display: flex; gap: 6px; flex-wrap: wrap; }
+        .selected-item .meta .badge { font-size: 11px; }
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            opacity: 0.7;
+            transition: all 0.2s;
+        }
+        .btn-remove:hover { opacity: 1; transform: scale(1.1); }
+        
+        /* ==================== BUTTONS ==================== */
+        .btn { 
+            padding: 12px 24px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--bssb-navy) 0%, var(--bssb-navy-light) 100%);
+            border: none;
+            box-shadow: 0 4px 15px rgba(30,58,95,0.3);
+        }
+        .btn-primary:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 20px rgba(30,58,95,0.4);
+            background: linear-gradient(135deg, var(--bssb-navy-light) 0%, var(--bssb-navy) 100%);
+        }
+        .btn-success { 
+            background: linear-gradient(135deg, var(--bssb-lime-dark) 0%, var(--bssb-lime) 100%);
+            border: none; 
+            color: white;
+        }
+        .btn-success:hover {
+            background: linear-gradient(135deg, var(--bssb-lime) 0%, var(--bssb-lime-dark) 100%);
+            color: white;
+        }
+        .btn-outline-secondary { 
+            border: 2px solid var(--bssb-gray-300);
+            color: var(--bssb-gray-700);
+        }
+        .btn-outline-secondary:hover {
+            background: var(--bssb-gray-100);
+            border-color: var(--bssb-gray-300);
+            color: var(--bssb-gray-700);
+        }
+        
+        .btn-nav {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        .btn-nav .btn { flex: 1; }
+        
+        /* ==================== CONFIRMATION ==================== */
+        .confirm-section {
+            background: var(--bssb-gray-100);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .confirm-section h6 {
+            font-weight: 700;
+            color: var(--bssb-navy);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .confirm-section h6 i { color: var(--bssb-lime-dark); }
+        .confirm-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .confirm-item {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+        .confirm-item .label { 
+            font-size: 11px; 
+            color: var(--bssb-gray-500); 
+            text-transform: uppercase; 
+            font-weight: 600; 
+        }
+        .confirm-item .value { font-weight: 600; color: var(--bssb-navy); }
+        
+        .confirm-modul {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            margin-top: 10px;
+            border-left: 4px solid var(--bssb-lime);
+        }
+        .confirm-modul .header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .confirm-modul .kode { font-weight: 700; color: var(--bssb-lime-dark); }
+        .confirm-modul .nama { font-weight: 600; color: var(--bssb-navy); }
+        .confirm-modul .detail { font-size: 13px; color: var(--bssb-gray-700); }
+        
+        /* ==================== ALERTS ==================== */
+        .alert-info-custom {
+            background: linear-gradient(90deg, rgba(163,198,57,0.15) 0%, rgba(163,198,57,0.02) 100%);
+            border: none;
+            border-left: 4px solid var(--bssb-lime);
+            border-radius: 0 12px 12px 0;
+            color: var(--bssb-navy);
+        }
+        .alert-info-custom i { color: var(--bssb-lime-dark); }
+        
+        /* ==================== MODAL ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-content-custom {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 450px;
+            animation: zoomIn 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-content-custom::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--bssb-navy) 0%, var(--bssb-lime) 100%);
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, var(--bssb-lime-dark) 0%, var(--bssb-lime) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 45px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(163,198,57,0.3);
+        }
+        .confetti { 
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confetti-fall 3s ease-in-out forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(500px) rotate(720deg); opacity: 0; }
+        }
+        
+        /* ==================== LOADING ==================== */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 999;
+        }
+        .loading-overlay.show { display: flex; }
+        .spinner-border { color: var(--bssb-navy) !important; }
+        
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--bssb-gray-500);
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 15px; }
+        
+        /* ==================== BADGES ==================== */
+        .badge-soft { background: var(--bssb-navy) !important; }
+        .badge-tech { background: var(--bssb-lime) !important; color: var(--bssb-navy) !important; }
+        
+        /* ==================== FOOTER ==================== */
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+        }
+        .footer-text a { color: white; text-decoration: none; }
+        
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .stepper { flex-wrap: wrap; gap: 10px; }
+            .step-line { display: none; }
+            .modul-tabs { flex-direction: column; }
+            .confirm-grid { grid-template-columns: 1fr; }
+            .btn-nav { flex-direction: column; }
+        }
+        
+        /* ==================== TOOLTIP ==================== */
+        [data-tooltip] {
+            position: relative;
+        }
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bssb-navy);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-main">
+    <!-- Header -->
+    <div class="header-card">
+        <div class="logo-container">
+            <svg width="180" height="60" viewBox="0 0 180 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Sail Icon -->
+                <path d="M55 5 L55 45 Q55 50 50 52 L30 55 Q25 55 25 50 L25 35 Q25 30 30 28 L55 5Z" fill="#1e3a5f"/>
+                <path d="M58 8 L58 40 Q58 42 56 43 L40 48 Q38 48 38 46 L38 20 Q38 18 40 17 L58 8Z" fill="#a3c639"/>
+                <!-- Text -->
+                <text x="70" y="38" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800">
+                    <tspan fill="#a3c639">Bank</tspan><tspan fill="#1e3a5f">Sulselbar</tspan>
+                </text>
+            </svg>
+        </div>
+        <h2>Training Needs Analysis <span>2026</span></h2>
+        <p>Silakan lengkapi formulir TNA untuk memetakan kebutuhan pelatihan Anda.</p>
+        
+        <!-- Stepper -->
+        <div class="stepper">
+            <div class="step active" id="step-1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Data Pegawai</div>
+            </div>
+            <div class="step-line" id="line-1"></div>
+            <div class="step" id="step-2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Pilih Modul</div>
+            </div>
+            <div class="step-line" id="line-2"></div>
+            <div class="step" id="step-3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Konfirmasi</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 1: Data Pegawai -->
+    <div class="card-main" id="card-1">
+        <div class="section-title"><i class="bi bi-person-badge"></i> Data Pegawai</div>
+        
+        <div class="alert alert-info-custom mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Cari dan pilih nama Anda dari daftar pegawai. Data jabatan dan unit kerja akan terisi otomatis.
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="form-label">
+                    Nama Pegawai
+                    <span class="help-icon" data-tooltip="Ketik minimal 2 huruf untuk mencari">?</span>
+                </label>
+                <div class="autocomplete-wrapper">
+                    <input type="text" class="form-control" id="namaPegawai" placeholder="Ketik nama Anda..." autocomplete="off">
+                    <div class="autocomplete-list" id="autocompleteList"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mb-3" id="pegawai-details" style="display: none;">
+            <div class="col-md-4">
+                <label class="form-label">NPP</label>
+                <input type="text" class="form-control bg-light" id="npp" readonly>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Jabatan</label>
+                <input type="text" class="form-control bg-light" id="jabatan" readonly>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <input type="text" class="form-control bg-light" id="status" readonly>
+            </div>
+        </div>
+        
+        <div id="unit-kerja-box" style="display: none;">
+            <div class="info-box mb-3">
+                <div style="font-size: 11px; color: var(--bssb-navy); font-weight: 700; text-transform: uppercase;">Unit Kerja</div>
+                <div style="font-weight: 600;" id="unitKerja">-</div>
+            </div>
+            
+            <div class="jabatan-tna-box">
+                <div class="label">✓ Jabatan untuk TNA (Auto-detect)</div>
+                <div class="value" id="jabatanTna">-</div>
+            </div>
+        </div>
+        
+        <div class="btn-nav">
+            <button class="btn btn-primary" id="btn-next-1" onclick="goToStep(2)" disabled>
+                Lanjut Pilih Modul <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Step 2: Pilih Modul -->
+    <div class="card-main hidden" id="card-2">
+        <div class="section-title"><i class="bi bi-journal-bookmark"></i> Pilih Modul Pelatihan</div>
+        
+        <!-- Tabs -->
+        <div class="modul-tabs">
+            <div class="modul-tab soft active" onclick="switchTab('soft')">
+                <div class="icon">🎯</div>
+                <div class="name">Soft Skills</div>
+                <div class="count"><span id="count-soft">0</span> modul tersedia</div>
+            </div>
+            <div class="modul-tab tech" onclick="switchTab('tech')">
+                <div class="icon">⚙️</div>
+                <div class="name">Technical</div>
+                <div class="count"><span id="count-tech">0</span> modul tersedia</div>
+            </div>
+        </div>
+        
+        <!-- Search -->
+        <div class="search-modul">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control" id="searchModul" placeholder="Cari modul..." oninput="filterModuls()">
+        </div>
+        
+        <!-- Modul List -->
+        <div class="modul-list" id="modul-list">
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <p>Pilih pegawai terlebih dahulu</p>
+            </div>
+        </div>
+        
+        <!-- Detail Form -->
+        <div class="detail-form" id="detail-form">
+            <div class="modul-name" id="selected-modul-name">-</div>
+            
+            <div class="tujuan-preview" id="tujuan-preview">
+                <h6><i class="bi bi-lightbulb"></i> Tujuan Pembelajaran:</h6>
+                <div id="tujuan-content">-</div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Jenis Kategori</label>
+                    <select class="form-select" id="jenisKategori">
+                        <option value="Pelatihan">1. Pelatihan</option>
+                        <option value="Sertifikasi">2. Sertifikasi</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Rekomendasi Pelaksanaan</label>
+                    <select class="form-select" id="rekomendasiPelaksanaan">
+                        <option value="Internal">Internal</option>
+                        <option value="Eksternal">Eksternal</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Bulan Pelaksanaan</label>
+                    <select class="form-select" id="bulanPelaksanaan">
+                        <option value="Januari">Januari</option>
+                        <option value="Februari">Februari</option>
+                        <option value="Maret">Maret</option>
+                        <option value="April">April</option>
+                        <option value="Mei">Mei</option>
+                        <option value="Juni">Juni</option>
+                        <option value="Juli">Juli</option>
+                        <option value="Agustus">Agustus</option>
+                        <option value="September">September</option>
+                        <option value="Oktober">Oktober</option>
+                        <option value="November">November</option>
+                        <option value="Desember">Desember</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">
+                        Alasan Memilih Modul
+                        <span class="help-icon" data-tooltip="Jelaskan mengapa Anda membutuhkan pelatihan ini">?</span>
+                    </label>
+                    <input type="text" class="form-control" id="alasanModul" placeholder="Jelaskan alasan...">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Referensi Judul Pelatihan (Opsional)</label>
+                <input type="text" class="form-control" id="referensiPelatihan" placeholder="Jika tidak ada, biarkan kosong">
+            </div>
+            <button class="btn btn-success w-100" onclick="addModule()">
+                <i class="bi bi-plus-circle me-2"></i>Tambah ke Daftar
+            </button>
+        </div>
+        
+        <!-- Selected Modules -->
+        <div class="selected-modules">
+            <div class="selected-header">
+                <h6><i class="bi bi-list-check me-2"></i>Modul Terpilih</h6>
+                <span class="selected-count"><span id="selected-count">0</span>/3</span>
+            </div>
+            <div class="selected-list" id="selected-list">
+                <div class="empty-state" id="empty-selected">
+                    <i class="bi bi-inbox"></i>
+                    <p>Belum ada modul dipilih</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="btn-nav">
+            <button class="btn btn-outline-secondary" onclick="goToStep(1)">
+                <i class="bi bi-arrow-left me-2"></i> Kembali
+            </button>
+            <button class="btn btn-primary" id="btn-next-2" onclick="goToStep(3)" disabled>
+                Lanjut Konfirmasi <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Step 3: Konfirmasi -->
+    <div class="card-main hidden" id="card-3">
+        <div class="section-title"><i class="bi bi-clipboard-check"></i> Konfirmasi Data TNA</div>
+        
+        <div class="alert alert-info-custom mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Periksa kembali data Anda sebelum mengirim. Pastikan semua informasi sudah benar.
+        </div>
+        
+        <div class="confirm-section">
+            <h6><i class="bi bi-person"></i> Data Pegawai</h6>
+            <div class="confirm-grid" id="confirm-pegawai"></div>
+        </div>
+        
+        <div class="confirm-section">
+            <h6><i class="bi bi-journal-bookmark"></i> Modul Dipilih (<span id="confirm-modul-count">0</span> modul)</h6>
+            <div id="confirm-moduls"></div>
+        </div>
+        
+        <div class="btn-nav">
+            <button class="btn btn-outline-secondary" onclick="goToStep(2)">
+                <i class="bi bi-arrow-left me-2"></i> Kembali
+            </button>
+            <button class="btn btn-success" onclick="submitTNA()">
+                <i class="bi bi-send me-2"></i> Kirim TNA
+            </button>
+        </div>
+    </div>
+    
+    <div class="footer-text">
+        © 2026 <a href="#">Bank Sulselbar</a> - Training Need Analysis System
+    </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+    <div class="spinner-border mb-3" style="width: 3rem; height: 3rem;"></div>
+    <p class="text-muted">Menyimpan data...</p>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+    <div class="modal-content-custom">
+        <div class="success-icon"><i class="bi bi-check-lg"></i></div>
+        <h4 style="color: var(--bssb-lime-dark); margin-bottom: 8px;">Berhasil Dikirim!</h4>
+        <p class="text-muted mb-4">Data TNA Anda telah tersimpan. Terima kasih atas partisipasinya.</p>
+        <div class="d-flex gap-2 justify-content-center">
+            <button class="btn btn-outline-secondary" onclick="printTNA()">
+                <i class="bi bi-printer me-2"></i>Cetak
+            </button>
+            <button class="btn btn-primary" onclick="resetForm()">
+                <i class="bi bi-arrow-repeat me-2"></i>TNA Baru
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== CONFIG ====================
+const SUPABASE_URL = 'https://xvfmwxxwxaehjizphpfb.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2Zm13eHh3eGFlaGppenBocGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc3Nzk3NzksImV4cCI6MjA4MzM1NTc3OX0.9pcmH9_-QIKxpwpUsGqnAI4gxkFhWcg-f0ta6CwOgY0';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ==================== STATE ====================
+let selectedPegawai = null;
+let modulSoft = [];
+let modulTech = [];
+let activeTab = 'soft';
+let selectedModulIndex = null;
+let selectedModules = [];
+const MAX_MODULES = 3;
+
+// ==================== NAVIGATION ====================
+function goToStep(step) {
+    if (step === 2 && !selectedPegawai) {
+        alert('Pilih pegawai terlebih dahulu');
+        return;
+    }
+    if (step === 3 && selectedModules.length === 0) {
+        alert('Pilih minimal 1 modul');
+        return;
+    }
+    
+    document.querySelectorAll('.card-main').forEach(c => c.classList.add('hidden'));
+    document.getElementById(`card-${step}`).classList.remove('hidden');
+    
+    for (let i = 1; i <= 3; i++) {
+        const stepEl = document.getElementById(`step-${i}`);
+        const lineEl = document.getElementById(`line-${i}`);
+        stepEl.classList.remove('active', 'done');
+        if (lineEl) lineEl.classList.remove('done');
+        
+        if (i < step) {
+            stepEl.classList.add('done');
+            if (lineEl) lineEl.classList.add('done');
+        } else if (i === step) {
+            stepEl.classList.add('active');
+        }
+    }
+    
+    if (step === 3) buildConfirmation();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== AUTOCOMPLETE ====================
+const searchInput = document.getElementById('namaPegawai');
+const autocompleteList = document.getElementById('autocompleteList');
+let searchTimeout;
+
+searchInput.addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    const q = this.value.trim();
+    if (q.length < 2) { autocompleteList.classList.remove('show'); return; }
+    searchTimeout = setTimeout(() => searchPegawai(q), 300);
+});
+
+searchInput.addEventListener('focus', function() {
+    if (this.value.length >= 2) autocompleteList.classList.add('show');
+});
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.autocomplete-wrapper')) autocompleteList.classList.remove('show');
+});
+
+async function searchPegawai(q) {
+    const { data } = await db.from('pegawai').select('*').ilike('nama', `%${q}%`).limit(10);
+    autocompleteList.innerHTML = !data?.length 
+        ? '<div class="autocomplete-item text-muted">Tidak ditemukan</div>'
+        : data.map(p => `<div class="autocomplete-item" onclick='selectPegawai(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+            <div class="name">${p.nama}</div>
+            <div class="info">${p.npp || '-'} • ${p.jabatan_tna || p.jabatan || '-'}</div>
+        </div>`).join('');
+    autocompleteList.classList.add('show');
+}
+
+async function selectPegawai(p) {
+    selectedPegawai = p;
+    searchInput.value = p.nama;
+    autocompleteList.classList.remove('show');
+    
+    document.getElementById('npp').value = p.npp || '-';
+    document.getElementById('jabatan').value = p.jabatan || '-';
+    document.getElementById('status').value = p.status || '-';
+    document.getElementById('unitKerja').textContent = p.grup_cabang || p.unit_kerja || '-';
+    document.getElementById('jabatanTna').textContent = p.jabatan_tna || p.jabatan || '-';
+    
+    document.getElementById('pegawai-details').style.display = 'flex';
+    document.getElementById('unit-kerja-box').style.display = 'block';
+    document.getElementById('btn-next-1').disabled = false;
+    
+    await loadModuls(p.jabatan_tna || p.jabatan);
+}
+
+async function loadModuls(jabatan) {
+    // Try exact match first
+    let { data: jab } = await db.from('jabatan').select('*').eq('nama', jabatan).single();
+    
+    // If not found, try partial match
+    if (!jab) {
+        const { data: list } = await db.from('jabatan').select('*').ilike('nama', `%${jabatan}%`).limit(1);
+        if (list?.[0]) jab = list[0];
+    }
+    
+    // Also try with "Risiko" vs "Resiko" variation
+    if (!jab) {
+        const altJabatan = jabatan.replace('Risiko', 'Resiko').replace('Resiko', 'Risiko');
+        const { data: list } = await db.from('jabatan').select('*').ilike('nama', `%${altJabatan}%`).limit(1);
+        if (list?.[0]) jab = list[0];
+    }
+    
+    const softCodes = jab?.modul_soft || [];
+    const techCodes = jab?.modul_tech || [];
+    
+    console.log('Jabatan:', jabatan);
+    console.log('Found:', jab?.nama);
+    console.log('Soft codes:', softCodes.length);
+    console.log('Tech codes:', techCodes.length);
+    
+    if (softCodes.length) {
+        const { data } = await db.from('modul').select('*').in('kode', softCodes).order('kode');
+        modulSoft = data || [];
+    } else modulSoft = [];
+    
+    if (techCodes.length) {
+        const { data } = await db.from('modul').select('*').in('kode', techCodes).order('kode');
+        modulTech = data || [];
+    } else modulTech = [];
+    
+    document.getElementById('count-soft').textContent = modulSoft.length;
+    document.getElementById('count-tech').textContent = modulTech.length;
+    
+    renderModulList();
+}
+
+// ==================== MODUL TAB & LIST ====================
+function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.modul-tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.modul-tab.${tab}`).classList.add('active');
+    renderModulList();
+    document.getElementById('detail-form').classList.remove('show');
+    selectedModulIndex = null;
+}
+
+function filterModuls() {
+    renderModulList();
+}
+
+function renderModulList() {
+    const container = document.getElementById('modul-list');
+    const search = document.getElementById('searchModul').value.toLowerCase();
+    const list = activeTab === 'soft' ? modulSoft : modulTech;
+    
+    const filtered = list.filter(m => 
+        m.kode.toLowerCase().includes(search) || 
+        m.nama.toLowerCase().includes(search)
+    );
+    
+    if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state"><i class="bi bi-inbox"></i><p>Tidak ada modul</p></div>`;
+        return;
+    }
+    
+    container.innerHTML = filtered.map((m, i) => {
+        const isSelected = selectedModules.find(s => s.kode === m.kode);
+        const origIndex = list.findIndex(l => l.kode === m.kode);
+        return `<div class="modul-item ${selectedModulIndex === origIndex ? 'selected' : ''} ${isSelected ? 'opacity-50' : ''}" 
+            onclick="${isSelected ? '' : `selectModul(${origIndex})`}" 
+            style="${isSelected ? 'cursor: not-allowed;' : ''}">
+            <div class="checkbox">${selectedModulIndex === origIndex ? '<i class="bi bi-check"></i>' : ''}</div>
+            <div class="info">
+                <div class="kode">${m.kode}</div>
+                <div class="nama">${m.nama}</div>
+            </div>
+            <span class="badge badge-tingkat bg-${m.tingkat === 'Basic' ? 'success' : m.tingkat === 'Intermediate' ? 'warning' : 'primary'}">${m.tingkat || '-'}</span>
+            ${isSelected ? '<span class="badge bg-secondary ms-2">Dipilih</span>' : ''}
+        </div>`;
+    }).join('');
+}
+
+function selectModul(idx) {
+    selectedModulIndex = idx;
+    const list = activeTab === 'soft' ? modulSoft : modulTech;
+    const modul = list[idx];
+    
+    document.getElementById('selected-modul-name').textContent = `${modul.kode} - ${modul.nama}`;
+    
+    // Format tujuan as bullet points
+    let tujuan = modul.tujuan || modul.kompetensi || '-';
+    let points = tujuan.split(/(?=\d+\.\s)/).filter(p => p.trim());
+    if (points.length > 1) {
+        document.getElementById('tujuan-content').innerHTML = '<ul>' + points.map(p => `<li>${p.replace(/^\d+\.\s*/, '')}</li>`).join('') + '</ul>';
+    } else {
+        document.getElementById('tujuan-content').innerHTML = tujuan;
+    }
+    
+    document.getElementById('detail-form').classList.add('show');
+    document.getElementById('detail-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    
+    renderModulList();
+}
+
+// ==================== ADD/REMOVE MODULE ====================
+function addModule() {
+    if (selectedModules.length >= MAX_MODULES) {
+        alert('Maksimal 3 modul');
+        return;
+    }
+    
+    const alasan = document.getElementById('alasanModul').value.trim();
+    if (!alasan) {
+        alert('Isi alasan memilih modul');
+        return;
+    }
+    
+    const list = activeTab === 'soft' ? modulSoft : modulTech;
+    const modul = list[selectedModulIndex];
+    
+    selectedModules.push({
+        kode: modul.kode,
+        nama: modul.nama,
+        tipe: activeTab,
+        kategori: document.getElementById('jenisKategori').value,
+        rekomendasi: document.getElementById('rekomendasiPelaksanaan').value,
+        bulan: document.getElementById('bulanPelaksanaan').value,
+        alasan: alasan,
+        referensi: document.getElementById('referensiPelatihan').value.trim() || 'tidak ada'
+    });
+    
+    // Reset form
+    document.getElementById('alasanModul').value = '';
+    document.getElementById('referensiPelatihan').value = '';
+    document.getElementById('detail-form').classList.remove('show');
+    selectedModulIndex = null;
+    
+    renderModulList();
+    renderSelectedModules();
+}
+
+function removeModule(idx) {
+    selectedModules.splice(idx, 1);
+    renderModulList();
+    renderSelectedModules();
+}
+
+function renderSelectedModules() {
+    const container = document.getElementById('selected-list');
+    document.getElementById('selected-count').textContent = selectedModules.length;
+    document.getElementById('btn-next-2').disabled = selectedModules.length === 0;
+    
+    if (!selectedModules.length) {
+        container.innerHTML = `<div class="empty-state" id="empty-selected"><i class="bi bi-inbox"></i><p>Belum ada modul dipilih</p></div>`;
+        return;
+    }
+    
+    container.innerHTML = selectedModules.map((m, i) => `
+        <div class="selected-item">
+            <div class="info">
+                <div class="kode">${m.kode}</div>
+                <div class="nama">${m.nama}</div>
+                <div class="meta">
+                    <span class="badge ${m.tipe === 'soft' ? 'badge-soft' : 'badge-tech'}">${m.tipe === 'soft' ? 'Soft Skill' : 'Technical'}</span>
+                    <span class="badge bg-info">${m.kategori}</span>
+                    <span class="badge bg-secondary">${m.rekomendasi}</span>
+                    <span class="badge bg-warning text-dark">${m.bulan}</span>
+                </div>
+            </div>
+            <button class="btn-remove" onclick="removeModule(${i})"><i class="bi bi-x-circle"></i></button>
+        </div>
+    `).join('');
+}
+
+// ==================== CONFIRMATION ====================
+function buildConfirmation() {
+    const p = selectedPegawai;
+    document.getElementById('confirm-pegawai').innerHTML = `
+        <div class="confirm-item"><div class="label">Nama</div><div class="value">${p.nama}</div></div>
+        <div class="confirm-item"><div class="label">NPP</div><div class="value">${p.npp || '-'}</div></div>
+        <div class="confirm-item"><div class="label">Jabatan</div><div class="value">${p.jabatan || '-'}</div></div>
+        <div class="confirm-item"><div class="label">Jabatan TNA</div><div class="value">${p.jabatan_tna || '-'}</div></div>
+        <div class="confirm-item" style="grid-column: span 2;"><div class="label">Unit Kerja</div><div class="value">${p.grup_cabang || p.unit_kerja || '-'}</div></div>
+    `;
+    
+    document.getElementById('confirm-modul-count').textContent = selectedModules.length;
+    document.getElementById('confirm-moduls').innerHTML = selectedModules.map((m, i) => `
+        <div class="confirm-modul">
+            <div class="header">
+                <div>
+                    <div class="kode">${m.kode}</div>
+                    <div class="nama">${m.nama}</div>
+                </div>
+                <span class="badge bg-primary">#${i + 1}</span>
+            </div>
+            <div class="detail">
+                <strong>Kategori:</strong> ${m.kategori} | <strong>Pelaksanaan:</strong> ${m.rekomendasi} | <strong>Bulan:</strong> ${m.bulan}<br>
+                <strong>Alasan:</strong> ${m.alasan}<br>
+                <strong>Referensi:</strong> ${m.referensi}
+            </div>
+        </div>
+    `).join('');
+}
+
+// ==================== SUBMIT ====================
+async function submitTNA() {
+    document.getElementById('loading').classList.add('show');
+    
+    try {
+        const { data: sub, error: e1 } = await db.from('submissions').insert([{
+            nama: selectedPegawai.nama,
+            npp: selectedPegawai.npp,
+            jabatan: selectedPegawai.jabatan,
+            jabatan_tna: selectedPegawai.jabatan_tna,
+            unit_kerja: selectedPegawai.unit_kerja,
+            grup_cabang: selectedPegawai.grup_cabang,
+            modul_count: selectedModules.length,
+            status: 'Submitted'
+        }]).select().single();
+        
+        if (e1) throw e1;
+        
+        const details = selectedModules.map(m => ({
+            submission_id: sub.id,
+            modul_kode: m.kode,
+            modul_nama: m.nama,
+            kategori: m.kategori,
+            rekomendasi_pelaksanaan: m.rekomendasi,
+            bulan_pelaksanaan: m.bulan,
+            alasan: m.alasan,
+            referensi_pelatihan: m.referensi
+        }));
+        
+        const { error: e2 } = await db.from('submission_details').insert(details);
+        if (e2) throw e2;
+        
+        document.getElementById('loading').classList.remove('show');
+        document.getElementById('successModal').classList.add('show');
+        createConfetti();
+        
+    } catch (err) {
+        document.getElementById('loading').classList.remove('show');
+        alert('Gagal: ' + err.message);
+    }
+}
+
+function createConfetti() {
+    const colors = ['#1e3a5f', '#a3c639', '#17a2b8', '#f0ad4e', '#198754'];
+    for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        document.getElementById('successModal').appendChild(confetti);
+    }
+}
+
+function printTNA() {
+    window.print();
+}
+
+function resetForm() {
+    selectedPegawai = null;
+    modulSoft = [];
+    modulTech = [];
+    selectedModules = [];
+    selectedModulIndex = null;
+    
+    document.getElementById('namaPegawai').value = '';
+    document.getElementById('pegawai-details').style.display = 'none';
+    document.getElementById('unit-kerja-box').style.display = 'none';
+    document.getElementById('btn-next-1').disabled = true;
+    document.getElementById('modul-list').innerHTML = '<div class="empty-state"><i class="bi bi-inbox"></i><p>Pilih pegawai terlebih dahulu</p></div>';
+    document.getElementById('detail-form').classList.remove('show');
+    renderSelectedModules();
+    
+    document.getElementById('successModal').classList.remove('show');
+    document.querySelectorAll('.confetti').forEach(c => c.remove());
+    
+    goToStep(1);
+}
+
+console.log('TNA User v6 - Bank Sulselbar Branding - Ready');
+</script>
+</body>
+</html>
